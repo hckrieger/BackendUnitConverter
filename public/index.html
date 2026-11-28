@@ -10,7 +10,7 @@
               crossorigin="anonymous">
         <link rel="stylesheet" href="styles.css" />
     </head>
-    <body class="container-md" style="background-color: rgb(218, 218, 218);">
+    <body class="container-md pb-3" style="background-color: rgb(218, 218, 218);">
         <script> var exports = {}; </script>
         <header>
             <h1>Backend Unit Converter </h1>
@@ -60,13 +60,13 @@
                     <div class="mb-1 col-md-6">
                         <label for="stackType" class="form-label text-dark">Stack Type:</label> 
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="radioDefault" id="radioDefault" checked>
+                            <input class="form-check-input" type="radio" name="stackTypeRadio" value="Stack Down" id="stackDownRadio" checked>
                             <label class="form-check-label" for="radioDefault">
                                 Stack Down
                             </label>   
                         </div> 
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="radioDefault" id="radioDefault">
+                            <input class="form-check-input" type="radio" name="stackTypeRadio" value="Carton Pack" id="cartonPackRadio">
                             <label class="form-check-label" for="radioDefault">
                                 Carton Pack
                             </label>
@@ -90,7 +90,7 @@
                     <label for="layersOnSkid" class="form-label text-dark">Layers on Skid:</label>
                     <input type="number" class="form-control" id="layersOnSkid" />
                 </div>
-                <button type="submit" class="btn btn-primary">Submit</button>
+                <button type="submit" class="btn btn-primary" id="addDispatchToJobBtn">Submit</button>
             </form>
         </section>
 
@@ -112,6 +112,7 @@
                 </tbody>
             </table>
         </section>
+
     </body>
     
     <script src="../dist/app.js"></script>

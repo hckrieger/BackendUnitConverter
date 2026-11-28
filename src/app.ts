@@ -1,18 +1,19 @@
-const addJobDisplayBtn: HTMLElement | null = document.getElementById("addJobDisplayBtn");
-const quickCalcBtn: HTMLElement | null = document.getElementById("quickCalcBtn");
-const addJobSubmitBtn: HTMLElement | null = document.getElementById("addJobSubmitBtn");
+const addJobDisplayBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobDisplayBtn");
+const quickCalcBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("quickCalcBtn");
+const addJobSubmitBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobSubmitBtn");
+const addDispatchToJobBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addDispatchToJobBtn");
 
-
-const addJobSection: HTMLElement | null = document.getElementById("addJobSection");
-const addDispatchSection: HTMLElement | null = document.getElementById("addDispatchSection");
-const addDispatchHeader: HTMLElement | null = document.getElementById("addDispatchHeader");
-const jobNameHeader: HTMLElement | null = document.getElementById("jobNameHeader");
-const jobNumberHeader: HTMLElement | null = document.getElementById("jobNumberHeader");
-const jobsSelectSection: HTMLElement | null = document.getElementById("jobsSelectSection");
-const displayDispatchSection: HTMLElement | null = document.getElementById("dispatchDisplaySection");
+const addJobSection: HTMLElement = getElementByType<HTMLElement>("addJobSection");
+const addDispatchSection: HTMLElement = getElementByType<HTMLElement>("addDispatchSection");
+const addDispatchHeader: HTMLElement = getElementByType<HTMLElement>("addDispatchHeader");
+const jobNameHeader: HTMLElement = getElementByType<HTMLElement>("jobNameHeader");
+const jobNumberHeader: HTMLElement = getElementByType<HTMLElement>("jobNumberHeader");
+const jobsSelectSection: HTMLElement = getElementByType<HTMLElement>("jobsSelectSection");
+const displayDispatchSection: HTMLElement = getElementByType<HTMLElement>("dispatchDisplaySection");
 
 //localStorage.removeItem("jobs");
 let jobsArray: Job[] | null = [];
+let selectedJob: Job | null = null;
 
 let fullUrl: string | URL = new URL(window.location.href);
 let baseUrl: string | undefined = fullUrl.toString().split("?")[0];
@@ -66,65 +67,68 @@ if ((jobsArray.length === 0 || jobsArray === null) && getItem<Job[]>("jobs"))
     DisplayJobsList();
 }
 
-if (addDispatchSection !== null && addJobSection !== null)
-{
-    addJobDisplayBtn?.addEventListener('click', e => {
-        e.preventDefault();
-        addJobSection.style.display = "block";
-        addDispatchSection.style.display = "none";
-        StripURLParams();
-    });
 
-    quickCalcBtn?.addEventListener('click', e => {
-        e.preventDefault();
+addJobDisplayBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    addJobSection.style.display = "block";
+    addDispatchSection.style.display = "none";
+    StripURLParams();
+});
+
+quickCalcBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    
+    addDispatchSection.style.display = "block";
+    addJobSection.style.display = "none";
+
+    // if (baseUrl != null)
+    //     window.location.href = baseUrl;
+    
+    
+    if (addDispatchHeader != null && jobNameHeader !== null && jobNumberHeader !== null)
+    {
         
-        addDispatchSection.style.display = "block";
+        addDispatchHeader.innerHTML = "Quick Calc";
+        jobNameHeader.textContent = "";
+        jobNumberHeader.textContent = "";
+
+        StripURLParams();
+                
+    }
+        
+});
+
+
+addJobSubmitBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    
+    let jobNameElement = document.getElementById("jobName") as HTMLFormElement;
+    let jobNumberElement = document.getElementById("jobNumber") as HTMLFormElement;
+
+    if (jobNameElement != null && jobNumberElement != null)
+    {
+        let submittedJob: Job = {jobName: jobNameElement.value, jobNumber: jobNumberElement.value};
+        jobsArray?.push(submittedJob);
+        setItem<Job[] | null>("jobs", jobsArray);
+        DisplayJobsList();
+
         addJobSection.style.display = "none";
 
-        // if (baseUrl != null)
-        //     window.location.href = baseUrl;
-        
-        
-        if (addDispatchHeader != null && jobNameHeader !== null && jobNumberHeader !== null)
-        {
-            
-            addDispatchHeader.innerHTML = "Quick Calc";
-            jobNameHeader.textContent = "";
-            jobNumberHeader.textContent = "";
-
-            StripURLParams();
-                    
-        }
-            
-    });
+        let urlString = `${baseUrl}?jobNumber=${submittedJob.jobNumber}&jobName=${submittedJob.jobName.replaceAll(' ', '-')}`;
+        window.location.href = urlString;
+        console.log(urlString);
+        console.log(window.location.href);
+    }
 
     
-    addJobSubmitBtn?.addEventListener('click', e => {
-       e.preventDefault();
-        
-        let jobNameElement = document.getElementById("jobName") as HTMLFormElement;
-        let jobNumberElement = document.getElementById("jobNumber") as HTMLFormElement;
-
-        if (jobNameElement != null && jobNumberElement != null)
-        {
-            let submittedJob: Job = {jobName: jobNameElement.value, jobNumber: jobNumberElement.value};
-            jobsArray?.push(submittedJob);
-            setItem<Job[] | null>("jobs", jobsArray);
-            DisplayJobsList();
-
-            addJobSection.style.display = "none";
-
-            let urlString = `${baseUrl}?jobNumber=${submittedJob.jobNumber}&jobName=${submittedJob.jobName.replaceAll(' ', '-')}`;
-            window.location.href = urlString;
-            console.log(urlString);
-            console.log(window.location.href);
-        }
-
-        
-    });
+});
 
 
-}
+addDispatchToJobBtn.addEventListener('click', e => {
+    e.preventDefault() 
+    
+    CalculateDispatch();
+});
 
 function DisplayJobsList(): void {
     const jobsList: HTMLElement| null = document.getElementById("jobsList");
@@ -163,6 +167,42 @@ function DisplayJobsList(): void {
         }
     }
 }
+
+function getElementByType<T>(name : string) : T 
+{
+    return document.getElementById(name) as T;
+}
+
+function CalculateDispatch() : void
+{
+    let dispatchId : string = getElementByType<HTMLInputElement>("dispatchId").value;
+    let stackDownRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("stackDownRadio");
+    let cartonPackRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("cartonPackRadio");
+    let stackType : string = (stackDownRadioElement.checked) ? stackDownRadioElement.value : cartonPackRadioElement.value;
+    let totalQty : number = Number(getElementByType<HTMLInputElement>("totalQty").value);
+    let liftQty : number = Number(getElementByType<HTMLInputElement>("liftQty").value);
+    let liftsInLayer : number = Number(getElementByType<HTMLInputElement>("liftsInLayer").value);
+    let layersOnSkid : number = Number(getElementByType<HTMLInputElement>("layersOnSkid").value);
+
+    let layerQty: number = liftQty * liftsInLayer;
+    let fullSkidQty: number = layerQty * layersOnSkid;
+
+    let fullSkids: number = Math.floor(totalQty / fullSkidQty);
+
+    let QtyInFullSkids: number = fullSkids * fullSkidQty;
+    let QtyInPartialSkid: number = totalQty - QtyInFullSkids;
+
+    let partialSkidLayers: number = Math.floor(QtyInPartialSkid / layerQty);
+    let partialLayerQtyOnPartialSkid: number = QtyInPartialSkid - (partialSkidLayers * layerQty);
+
+    let liftsOnPartialLayerOfPartialSkid: number = Math.floor(partialLayerQtyOnPartialSkid / liftQty);
+
+    let leftOverBooksOnPartialLayer: number = partialLayerQtyOnPartialSkid - (liftQty * liftsOnPartialLayerOfPartialSkid);
+
+    console.log(`\nskids: ${fullSkids}\nlayers: ${partialSkidLayers}\nlifts: ${liftsOnPartialLayerOfPartialSkid}\nbooks: ${leftOverBooksOnPartialLayer}`);
+}
+
+
 
 
 function StripURLParams(): void {
