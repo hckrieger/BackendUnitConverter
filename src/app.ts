@@ -61,6 +61,25 @@ interface Dispatch
     
 }
 
+interface CalculationData
+{
+    id: string,
+    total: number;
+        //Core Info
+    stackType: string;
+    fullSkids: number;
+    leftoverLayers: number;
+    leftoverLifts: number;
+    leftoverBooks: number;
+
+    liftQty: number;
+    liftsInLayer: number;
+    layerQty: number;
+    layersOnSkid: number;
+    fullSkidQty: number;
+    partialSkidQty: number;
+}
+
 if ((jobsArray.length === 0 || jobsArray === null) && getItem<Job[]>("jobs"))
 {
     jobsArray = getItem<Job[]>("jobs");
@@ -126,8 +145,8 @@ addJobSubmitBtn?.addEventListener('click', e => {
 
 addDispatchToJobBtn.addEventListener('click', e => {
     e.preventDefault() 
-    
-    CalculateDispatch();
+    getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
+    AddDispatchDataToTable();
 });
 
 function DisplayJobsList(): void {
@@ -173,7 +192,44 @@ function getElementByType<T>(name : string) : T
     return document.getElementById(name) as T;
 }
 
-function CalculateDispatch() : void
+function setHTMLToTrChild(tr: HTMLTableRowElement, childTag: string, textContent: string)
+{
+    let tag = document.createElement(childTag);
+    tag.innerHTML = textContent;
+    tr.appendChild(tag);
+}
+
+function AddDispatchDataToTable() {
+    let data: CalculationData = CalculateDispatch();
+
+    let tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
+    let tr = document.createElement("tr");
+    tbody.appendChild(tr);
+
+    let th = document.createElement("th");
+    th.setAttribute("scope", "row");
+    th.innerHTML = data.id;
+    tr.appendChild(th);
+
+    let coreInfo: string = `<strong> ${data.fullSkids} Skids<br>` +
+                           `${data.leftoverLayers} Layers<br>` +
+                           `${data.leftoverLifts} Lifts: <br>` +
+                           `${data.leftoverBooks} Books</strong`;
+
+
+    setHTMLToTrChild(tr, "td", data.total.toString());
+    setHTMLToTrChild(tr, "td", coreInfo);
+    setHTMLToTrChild(tr, "td", data.liftQty.toString());
+    setHTMLToTrChild(tr, "td", data.liftsInLayer.toString());
+    setHTMLToTrChild(tr, "td", data.layerQty.toString());
+    setHTMLToTrChild(tr, "td", data.layersOnSkid.toString());
+    setHTMLToTrChild(tr, "td", data.fullSkidQty.toString());
+    setHTMLToTrChild(tr, "td", data.fullSkids.toString());
+    setHTMLToTrChild(tr, "td", data.partialSkidQty.toString());
+    
+}
+
+function CalculateDispatch() : CalculationData
 {
     let dispatchId : string = getElementByType<HTMLInputElement>("dispatchId").value;
     let stackDownRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("stackDownRadio");
@@ -192,14 +248,32 @@ function CalculateDispatch() : void
     let QtyInFullSkids: number = fullSkids * fullSkidQty;
     let QtyInPartialSkid: number = totalQty - QtyInFullSkids;
 
-    let partialSkidLayers: number = Math.floor(QtyInPartialSkid / layerQty);
-    let partialLayerQtyOnPartialSkid: number = QtyInPartialSkid - (partialSkidLayers * layerQty);
+    let leftoverLayers: number = Math.floor(QtyInPartialSkid / layerQty);
+    let partialLayerQtyOnPartialSkid: number = QtyInPartialSkid - (leftoverLayers * layerQty);
 
-    let liftsOnPartialLayerOfPartialSkid: number = Math.floor(partialLayerQtyOnPartialSkid / liftQty);
+    let leftoverLifts: number = Math.floor(partialLayerQtyOnPartialSkid / liftQty);
 
-    let leftOverBooksOnPartialLayer: number = partialLayerQtyOnPartialSkid - (liftQty * liftsOnPartialLayerOfPartialSkid);
+    let leftoverBooks: number = partialLayerQtyOnPartialSkid - (liftQty * leftoverLifts);
 
-    console.log(`\nskids: ${fullSkids}\nlayers: ${partialSkidLayers}\nlifts: ${liftsOnPartialLayerOfPartialSkid}\nbooks: ${leftOverBooksOnPartialLayer}`);
+    console.log(`\nskids: ${fullSkids}\nlayers: ${leftoverLayers}\nlifts: ${leftoverLifts}\nbooks: ${leftoverBooks}`);
+
+    let data: CalculationData = {
+        id: dispatchId, 
+        total: totalQty, 
+        stackType: stackType,
+        fullSkids: fullSkids, 
+        leftoverLayers: leftoverLayers, 
+        leftoverLifts: leftoverLifts,
+        leftoverBooks: leftoverBooks,
+        liftQty: liftQty,
+        liftsInLayer: liftsInLayer,
+        layerQty: layerQty,
+        layersOnSkid: layersOnSkid,
+        fullSkidQty: fullSkidQty,
+        partialSkidQty: QtyInPartialSkid 
+    };
+
+    return data;
 }
 
 
@@ -225,5 +299,7 @@ function getItem<T>(key: string): T | null {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) as T : null;
 }
+
+
 
 
