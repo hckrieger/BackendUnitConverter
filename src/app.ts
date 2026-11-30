@@ -11,6 +11,8 @@ const jobNumberHeader: HTMLElement = getElementByType<HTMLElement>("jobNumberHea
 const jobsSelectSection: HTMLElement = getElementByType<HTMLElement>("jobsSelectSection");
 const displayDispatchSection: HTMLElement = getElementByType<HTMLElement>("dispatchDisplaySection");
 
+const tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
+
 //localStorage.removeItem("jobs");
 let jobsArray: Job[] | null = [];
 let selectedJob: Job | null = null;
@@ -77,6 +79,7 @@ interface CalculationData
     layerQty: number;
     layersOnSkid: number;
     fullSkidQty: number;
+    qtyInFullSkids: number;
     partialSkidQty: number;
 }
 
@@ -145,6 +148,13 @@ addJobSubmitBtn?.addEventListener('click', e => {
 
 addDispatchToJobBtn.addEventListener('click', e => {
     e.preventDefault() 
+    
+    if (addDispatchHeader.textContent === "Quick Calc" && tbody.rows.length == 1)
+    {
+        tbody.deleteRow(0);
+    }
+        
+
     getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
     AddDispatchDataToTable();
 });
@@ -200,9 +210,12 @@ function setHTMLToTrChild(tr: HTMLTableRowElement, childTag: string, textContent
 }
 
 function AddDispatchDataToTable() {
+
+
+
     let data: CalculationData = CalculateDispatch();
 
-    let tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
+    
     let tr = document.createElement("tr");
     tbody.appendChild(tr);
 
@@ -217,7 +230,7 @@ function AddDispatchDataToTable() {
                            `${data.leftoverBooks} Books</strong`;
 
 
-    setHTMLToTrChild(tr, "td", data.total.toString());
+    
     setHTMLToTrChild(tr, "td", coreInfo);
     setHTMLToTrChild(tr, "td", data.liftQty.toString());
     setHTMLToTrChild(tr, "td", data.liftsInLayer.toString());
@@ -225,7 +238,9 @@ function AddDispatchDataToTable() {
     setHTMLToTrChild(tr, "td", data.layersOnSkid.toString());
     setHTMLToTrChild(tr, "td", data.fullSkidQty.toString());
     setHTMLToTrChild(tr, "td", data.fullSkids.toString());
+    setHTMLToTrChild(tr, "td", data.qtyInFullSkids.toString());
     setHTMLToTrChild(tr, "td", data.partialSkidQty.toString());
+    setHTMLToTrChild(tr, "td", data.total.toString());
     
 }
 
@@ -245,11 +260,11 @@ function CalculateDispatch() : CalculationData
 
     let fullSkids: number = Math.floor(totalQty / fullSkidQty);
 
-    let QtyInFullSkids: number = fullSkids * fullSkidQty;
-    let QtyInPartialSkid: number = totalQty - QtyInFullSkids;
+    let qtyInFullSkids: number = fullSkids * fullSkidQty;
+    let qtyInPartialSkid: number = totalQty - qtyInFullSkids;
 
-    let leftoverLayers: number = Math.floor(QtyInPartialSkid / layerQty);
-    let partialLayerQtyOnPartialSkid: number = QtyInPartialSkid - (leftoverLayers * layerQty);
+    let leftoverLayers: number = Math.floor(qtyInPartialSkid / layerQty);
+    let partialLayerQtyOnPartialSkid: number = qtyInPartialSkid - (leftoverLayers * layerQty);
 
     let leftoverLifts: number = Math.floor(partialLayerQtyOnPartialSkid / liftQty);
 
@@ -270,7 +285,8 @@ function CalculateDispatch() : CalculationData
         layerQty: layerQty,
         layersOnSkid: layersOnSkid,
         fullSkidQty: fullSkidQty,
-        partialSkidQty: QtyInPartialSkid 
+        qtyInFullSkids: qtyInFullSkids,
+        partialSkidQty: qtyInPartialSkid 
     };
 
     return data;
