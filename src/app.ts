@@ -156,7 +156,12 @@ addDispatchToJobBtn.addEventListener('click', e => {
         
 
     getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
-    AddDispatchDataToTable();
+    
+    let calculationData: CalculationData = CalculateDispatch();
+
+    //put form validation right here
+
+    AddDispatchDataToTable(calculationData);
 });
 
 function DisplayJobsList(): void {
@@ -202,20 +207,23 @@ function getElementByType<T>(name : string) : T
     return document.getElementById(name) as T;
 }
 
-function setHTMLToTrChild(tr: HTMLTableRowElement, childTag: string, textContent: string)
+function attachChildContent(parentElement: HTMLElement, childTag: string, assignmentType: "textContent" | "innerHTML", content: string)
 {
     let tag = document.createElement(childTag);
-    tag.innerHTML = textContent;
-    tr.appendChild(tag);
+
+    if (assignmentType == "textContent")
+        tag.textContent = content;
+    else 
+        tag.innerHTML = content;
+    
+    parentElement.appendChild(tag);
 }
 
-function AddDispatchDataToTable() {
+function AddDispatchDataToTable(data: CalculationData) {
 
+    // if (data == null)
+    //     return;
 
-
-    let data: CalculationData = CalculateDispatch();
-
-    
     let tr = document.createElement("tr");
     tbody.appendChild(tr);
 
@@ -231,18 +239,23 @@ function AddDispatchDataToTable() {
 
 
     
-    setHTMLToTrChild(tr, "td", coreInfo);
-    setHTMLToTrChild(tr, "td", data.liftQty.toString());
-    setHTMLToTrChild(tr, "td", data.liftsInLayer.toString());
-    setHTMLToTrChild(tr, "td", data.layerQty.toString());
-    setHTMLToTrChild(tr, "td", data.layersOnSkid.toString());
-    setHTMLToTrChild(tr, "td", data.fullSkidQty.toString());
-    setHTMLToTrChild(tr, "td", data.fullSkids.toString());
-    setHTMLToTrChild(tr, "td", data.qtyInFullSkids.toString());
-    setHTMLToTrChild(tr, "td", data.partialSkidQty.toString());
-    setHTMLToTrChild(tr, "td", data.total.toString());
+    attachChildContent(tr, "td", "innerHTML", coreInfo);
+    attachChildContent(tr, "td", "textContent", data.liftQty.toString());
+    attachChildContent(tr, "td", "textContent", data.liftsInLayer.toString());
+    attachChildContent(tr, "td", "textContent", data.layerQty.toString());
+    attachChildContent(tr, "td", "textContent", data.layersOnSkid.toString());
+    attachChildContent(tr, "td", "textContent", data.fullSkidQty.toString());
+    attachChildContent(tr, "td", "textContent", data.fullSkids.toString());
+    attachChildContent(tr, "td", "textContent", data.qtyInFullSkids.toString());
+    attachChildContent(tr, "td", "textContent", data.partialSkidQty.toString());
+    attachChildContent(tr, "td", "textContent", data.total.toString());
     
 }
+
+let totalQtyErrorUl = getElementByType<HTMLUListElement>("totalQtyErrors");
+let liftQtyErrorUl = getElementByType<HTMLUListElement>("liftQtyErrors");
+let liftsInLayerErrorUl = getElementByType<HTMLUListElement>("liftsInLayerErrors");
+let layersOnSkidErrorUl = getElementByType<HTMLUListElement>("layersOnSkid");
 
 function CalculateDispatch() : CalculationData
 {
@@ -250,7 +263,18 @@ function CalculateDispatch() : CalculationData
     let stackDownRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("stackDownRadio");
     let cartonPackRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("cartonPackRadio");
     let stackType : string = (stackDownRadioElement.checked) ? stackDownRadioElement.value : cartonPackRadioElement.value;
-    let totalQty : number = Number(getElementByType<HTMLInputElement>("totalQty").value);
+
+    console.log(getElementByType<HTMLInputElement>("totalQty").value);
+
+    let totalQtyValue = getElementByType<HTMLInputElement>("totalQty").value;
+    // if (!totalQtyValue)
+    // {
+    //     attachChildContent(totalQtyErrorUl, "li", "textContent", "Must have value");
+    //     getElementByType<HTMLInputElement>("totalQty").classList.add("is-invalid");
+    // }
+
+
+    let totalQty : number = Number(totalQtyValue);
     let liftQty : number = Number(getElementByType<HTMLInputElement>("liftQty").value);
     let liftsInLayer : number = Number(getElementByType<HTMLInputElement>("liftsInLayer").value);
     let layersOnSkid : number = Number(getElementByType<HTMLInputElement>("layersOnSkid").value);
@@ -270,8 +294,13 @@ function CalculateDispatch() : CalculationData
 
     let leftoverBooks: number = partialLayerQtyOnPartialSkid - (liftQty * leftoverLifts);
 
-    console.log(`\nskids: ${fullSkids}\nlayers: ${leftoverLayers}\nlifts: ${leftoverLifts}\nbooks: ${leftoverBooks}`);
+    // if (HasInputErrors(dispatchId, totalQty, liftQty, liftsInLayer, layersOnSkid))
+    // {
+    //     return null;
+    // }
 
+
+    
     let data: CalculationData = {
         id: dispatchId, 
         total: totalQty, 
@@ -293,6 +322,36 @@ function CalculateDispatch() : CalculationData
 }
 
 
+
+function HasInputErrors(id : any, totalQty: any, liftQty: any, liftsInLayer: any, layersOnSkid: any): boolean
+{
+    //remember to add stack type
+
+
+
+    if (totalQty < 100)
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "total Quantity can't be under 100");
+
+    if (totalQty > 1000000)
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total Qty can't be greater than 1000000");
+
+    if (liftsInLayer < 8 || liftsInLayer > 48)
+        attachChildContent(liftsInLayerErrorUl, "li", "textContent", "Can have no less than 8 and no more than 48 lifts in a layer");
+
+    if (liftQty*liftsInLayer > totalQty)
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total quantity must be greater than layer quantity");
+
+    if (liftQty*liftsInLayer*layersOnSkid > totalQty)
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total Quantity can't be less than skid qty");
+
+    if (liftQty > totalQty)
+        attachChildContent(liftQtyErrorUl, "li", "textContent", "liftQty can't be greater than totalQty");
+    
+    if (totalQtyErrorUl.childNodes.length > 0 || liftQtyErrorUl.childNodes.length > 0 || liftsInLayerErrorUl.childNodes.length > 0 || layersOnSkidErrorUl.childNodes.length > 0)
+        return true;
+
+    return false;
+}
 
 
 function StripURLParams(): void {
