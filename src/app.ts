@@ -161,6 +161,8 @@ addDispatchToJobBtn.addEventListener('click', e => {
 
     //put form validation right here
 
+    
+
     AddDispatchDataToTable(calculationData);
 });
 
