@@ -149,7 +149,7 @@ addJobSubmitBtn?.addEventListener('click', e => {
 addDispatchToJobBtn.addEventListener('click', e => {
     e.preventDefault() 
     
-    if (addDispatchHeader.textContent === "Quick Calc" && tbody.rows.length == 1)
+    if (addDispatchHeader.textContent === "Quick Calc" && tbody.rows.length === 1)
     {
         tbody.deleteRow(0);
     }
