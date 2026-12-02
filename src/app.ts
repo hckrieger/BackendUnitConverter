@@ -65,7 +65,7 @@ interface Dispatch
 
 interface CalculationData
 {
-    id: string,
+    id: number,
     total: number;
         //Core Info
     stackType: string;
@@ -155,16 +155,155 @@ addDispatchToJobBtn.addEventListener('click', e => {
     }
         
 
-    getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
-    
-    let calculationData: CalculationData = CalculateDispatch();
-
-    //put form validation right here
-
     
 
-    AddDispatchDataToTable(calculationData);
+    ClearCalcInputErrors();
+
+    if (!AnyCalcInputEmpty())
+    {
+        let calculationData: CalculationData = CalculateDispatch();
+        
+        if (ValidateCalcData(calculationData))
+            AddDispatchDataToTable(calculationData);
+        else
+            getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "none";
+        
+    }
+
+    
 });
+
+let dispatchIdErrorUl = getElementByType<HTMLUListElement>("dispatchIdErrors");
+let totalQtyErrorUl = getElementByType<HTMLUListElement>("totalQtyErrors");
+let liftQtyErrorUl = getElementByType<HTMLUListElement>("liftQtyErrors");
+let liftsInLayerErrorUl = getElementByType<HTMLUListElement>("liftsInLayerErrors");
+let layersOnSkidErrorUl = getElementByType<HTMLUListElement>("layersOnSkidErrors");
+//let calcInputErrorUls: HTMLUListElement[] = [dispatchIdErrorUl, totalQtyErrorUl, liftQtyErrorUl, liftsInLayerErrorUl, layersOnSkidErrorUl];
+
+let dispatchIdInput = getElementByType<HTMLInputElement>("dispatchId");
+let totalQtyInput = getElementByType<HTMLInputElement>("totalQty");
+let liftQtyInput = getElementByType<HTMLInputElement>("liftQty");
+let liftsInLayerInput = getElementByType<HTMLInputElement>("liftsInLayer");
+let layersOnSkidInput = getElementByType<HTMLInputElement>("layersOnSkid");
+//let calcInputs: HTMLInputElement[] = [dispatchIdInput, totalQtyInput, liftQtyInput, liftsInLayerInput, layersOnSkidInput];
+
+function ClearCalcInputErrors(): void 
+{
+    dispatchIdErrorUl.innerHTML = "";
+    totalQtyErrorUl.innerHTML = "";
+    liftQtyErrorUl.innerHTML = "";
+    liftsInLayerErrorUl.innerHTML = "";
+    layersOnSkidErrorUl.innerHTML = "";
+
+    dispatchIdInput.classList.remove("is-invalid");
+    totalQtyInput.classList.remove("is-invalid");
+    liftQtyInput.classList.remove("is-invalid");
+    liftsInLayerInput.classList.remove("is-invalid");
+    layersOnSkidInput.classList.remove("is-invalid");
+}
+
+function AnyCalcInputEmpty(): boolean 
+{
+
+    let errors: number = 0;
+    let emptyErrorMessage: string = "Value must not be empty";
+
+   
+    if (!dispatchIdInput.value)
+    {
+        errors++;
+        dispatchIdInput.classList.add("is-invalid");
+        attachChildContent(dispatchIdErrorUl, "li", "textContent", emptyErrorMessage);
+    } 
+
+    if (!totalQtyInput.value)
+    {
+        errors++;
+        totalQtyInput.classList.add("is-invalid");
+        attachChildContent(totalQtyErrorUl, "li", "textContent", emptyErrorMessage);
+    }
+
+    if (!liftQtyInput.value)
+    {
+        errors++;
+        liftQtyInput.classList.add("is-invalid");
+        attachChildContent(liftQtyErrorUl, "li", "textContent", emptyErrorMessage);
+    }
+
+    if (!liftsInLayerInput.value)
+    {
+        errors++;
+        liftsInLayerInput.classList.add("is-invalid");
+        attachChildContent(liftsInLayerErrorUl, "li", "textContent", emptyErrorMessage);
+    }
+
+    if (!layersOnSkidInput.value)
+    {
+        errors++;
+        layersOnSkidInput.classList.add("is-invalid");
+        attachChildContent(layersOnSkidErrorUl, "li", "textContent", emptyErrorMessage);
+    }
+
+    if (errors > 0)
+        return true; 
+
+    return false;
+}
+
+function ValidateCalcData(data: CalculationData): boolean 
+{
+        //remember to add stack type
+
+    let errors: number = 0;
+
+    if (data.id > 999 || data.id < 0)
+    {
+        attachChildContent(dispatchIdErrorUl, "li", "textContent", "value must be within 0-999")
+        dispatchIdInput.classList.add("is-invalid");
+        errors++;
+        
+    }
+
+    if (data.total < 100 || data.total > 1000000)
+    {
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "value must be within 100 and 1,000,000");
+        totalQtyInput.classList.add("is-invalid");
+        errors++;
+    }
+
+    if (data.liftQty > 72 || data.liftQty < 1)
+    {
+        attachChildContent(liftQtyErrorUl, "li", "textContent", "value must be within 1-72");
+        liftQtyInput.classList.add("is-invalid");
+        errors++;
+    }
+        
+    if (data.liftsInLayer < 6 || data.liftsInLayer > 56)
+    {
+        liftsInLayerInput.classList.add("is-invalid");
+        attachChildContent(liftsInLayerErrorUl, "li", "textContent", "value must be within 6-56");
+        errors++
+    }
+        
+    if (data.layersOnSkid > 32 || data.layersOnSkid < 1)
+    {
+        layersOnSkidInput.classList.add("is-invalid");
+        attachChildContent(layersOnSkidErrorUl, "li", "textContent", "value must within 1-32");
+        errors++;
+    }
+        
+    if (data.liftQty > data.total)
+    {
+        liftQtyErrorUl.classList.add("is-valid");
+        attachChildContent(liftQtyErrorUl, "li", "textContent", "value can't be greater than totalQty");
+        errors++;
+    }
+    
+    if (errors > 0)
+        return false;
+
+    return true;
+}
 
 function DisplayJobsList(): void {
     const jobsList: HTMLElement| null = document.getElementById("jobsList");
@@ -193,11 +332,6 @@ function DisplayJobsList(): void {
 
             jobsListNode.innerHTML = `<a href=${linkUrl}>${jobsArray[i]?.jobNumber}</a> - ${jobsArray[i]?.jobName}`;
 
-        //     let removeButton: HTMLButtonElement = document.createElement("button");
-        //    removeButton.textContent = "X";
-        //    removeButton.style.backgroundColor = "red";
-        //    removeButton.id = `${jobsArray[i]?.jobName}`;
-        //    jobsListNode.appendChild(removeButton);
 
             jobsList?.appendChild(jobsListNode);
         }
@@ -225,13 +359,14 @@ function AddDispatchDataToTable(data: CalculationData) {
 
     // if (data == null)
     //     return;
+    getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
 
     let tr = document.createElement("tr");
     tbody.appendChild(tr);
 
     let th = document.createElement("th");
     th.setAttribute("scope", "row");
-    th.innerHTML = data.id;
+    th.innerHTML = data.id.toString();
     tr.appendChild(th);
 
     let coreInfo: string = `<strong> ${data.fullSkids} Skids<br>` +
@@ -254,19 +389,15 @@ function AddDispatchDataToTable(data: CalculationData) {
     
 }
 
-let totalQtyErrorUl = getElementByType<HTMLUListElement>("totalQtyErrors");
-let liftQtyErrorUl = getElementByType<HTMLUListElement>("liftQtyErrors");
-let liftsInLayerErrorUl = getElementByType<HTMLUListElement>("liftsInLayerErrors");
-let layersOnSkidErrorUl = getElementByType<HTMLUListElement>("layersOnSkid");
+
 
 function CalculateDispatch() : CalculationData
 {
-    let dispatchId : string = getElementByType<HTMLInputElement>("dispatchId").value;
+    let dispatchId : number = Number(getElementByType<HTMLInputElement>("dispatchId").value);
     let stackDownRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("stackDownRadio");
     let cartonPackRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("cartonPackRadio");
     let stackType : string = (stackDownRadioElement.checked) ? stackDownRadioElement.value : cartonPackRadioElement.value;
 
-    console.log(getElementByType<HTMLInputElement>("totalQty").value);
 
     let totalQtyValue = getElementByType<HTMLInputElement>("totalQty").value;
     // if (!totalQtyValue)
@@ -325,35 +456,7 @@ function CalculateDispatch() : CalculationData
 
 
 
-function HasInputErrors(id : any, totalQty: any, liftQty: any, liftsInLayer: any, layersOnSkid: any): boolean
-{
-    //remember to add stack type
 
-
-
-    if (totalQty < 100)
-        attachChildContent(totalQtyErrorUl, "li", "textContent", "total Quantity can't be under 100");
-
-    if (totalQty > 1000000)
-        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total Qty can't be greater than 1000000");
-
-    if (liftsInLayer < 8 || liftsInLayer > 48)
-        attachChildContent(liftsInLayerErrorUl, "li", "textContent", "Can have no less than 8 and no more than 48 lifts in a layer");
-
-    if (liftQty*liftsInLayer > totalQty)
-        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total quantity must be greater than layer quantity");
-
-    if (liftQty*liftsInLayer*layersOnSkid > totalQty)
-        attachChildContent(totalQtyErrorUl, "li", "textContent", "Total Quantity can't be less than skid qty");
-
-    if (liftQty > totalQty)
-        attachChildContent(liftQtyErrorUl, "li", "textContent", "liftQty can't be greater than totalQty");
-    
-    if (totalQtyErrorUl.childNodes.length > 0 || liftQtyErrorUl.childNodes.length > 0 || liftsInLayerErrorUl.childNodes.length > 0 || layersOnSkidErrorUl.childNodes.length > 0)
-        return true;
-
-    return false;
-}
 
 
 function StripURLParams(): void {
