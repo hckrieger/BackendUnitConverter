@@ -1,15 +1,21 @@
+//buttons
+const jobCalcBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("jobCalcBtn");
 const addJobDisplayBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobDisplayBtn");
 const quickCalcBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("quickCalcBtn");
 const addJobSubmitBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobSubmitBtn");
 const addDispatchToJobBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addDispatchToJobBtn");
 
+//sections
 const addJobSection: HTMLElement = getElementByType<HTMLElement>("addJobSection");
 const addDispatchSection: HTMLElement = getElementByType<HTMLElement>("addDispatchSection");
+const jobsSelectSection: HTMLElement = getElementByType<HTMLElement>("jobsSelectSection");
+const displayDispatchSection: HTMLElement = getElementByType<HTMLElement>("dispatchDisplaySection");
+
+//headers
 const addDispatchHeader: HTMLElement = getElementByType<HTMLElement>("addDispatchHeader");
 const jobNameHeader: HTMLElement = getElementByType<HTMLElement>("jobNameHeader");
 const jobNumberHeader: HTMLElement = getElementByType<HTMLElement>("jobNumberHeader");
-const jobsSelectSection: HTMLElement = getElementByType<HTMLElement>("jobsSelectSection");
-const displayDispatchSection: HTMLElement = getElementByType<HTMLElement>("dispatchDisplaySection");
+
 
 const tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
 
@@ -21,6 +27,7 @@ let fullUrl: string | URL = new URL(window.location.href);
 let baseUrl: string | undefined = fullUrl.toString().split("?")[0];
 let currentJobNameFromParams: string | null = fullUrl.searchParams.get("jobName");
 let currentJobNumberFromParams: string | null = fullUrl.searchParams.get("jobNumber");
+let calcTypeFromParams: string | null = fullUrl.searchParams.get("calcType");
 
 //Try to test if gitignore worked
 
@@ -90,6 +97,12 @@ if ((jobsArray.length === 0 || jobsArray === null) && getItem<Job[]>("jobs"))
 }
 
 
+
+jobCalcBtn.addEventListener('click', e => {
+    e.preventDefault();
+    window.location.href = `${baseUrl}?calcType=jobCalc`
+});
+
 addJobDisplayBtn?.addEventListener('click', e => {
     e.preventDefault();
     addJobSection.style.display = "block";
@@ -99,26 +112,33 @@ addJobDisplayBtn?.addEventListener('click', e => {
 
 quickCalcBtn?.addEventListener('click', e => {
     e.preventDefault();
-    
-    addDispatchSection.style.display = "block";
-    addJobSection.style.display = "none";
 
-    // if (baseUrl != null)
-    //     window.location.href = baseUrl;
-    
-    
-    if (addDispatchHeader != null && jobNameHeader !== null && jobNumberHeader !== null)
+    window.location.href = `${baseUrl}?calcType=quickCalc`;
+});
+
+if (calcTypeFromParams != null)
+{
+    if (calcTypeFromParams === "quickCalc")
     {
-        
+        //validate whether class exists upon removal later
+        quickCalcBtn.classList.add("active");
+        if (jobCalcBtn.classList.contains("active"))
+            jobCalcBtn.classList.remove("active");
+
         addDispatchHeader.innerHTML = "Quick Calc";
         jobNameHeader.textContent = "";
         jobNumberHeader.textContent = "";
 
-        StripURLParams();
-                
+
+        addDispatchSection.style.display = "block";
+        addJobSection.style.display = "none";
+    } else if (calcTypeFromParams === "jobCalc")
+    {
+        if (quickCalcBtn.classList.contains("active"))
+            quickCalcBtn.classList.remove("active");
+        jobCalcBtn.classList.add("active");
     }
-        
-});
+}
 
 
 addJobSubmitBtn?.addEventListener('click', e => {
@@ -138,8 +158,6 @@ addJobSubmitBtn?.addEventListener('click', e => {
 
         let urlString = `${baseUrl}?jobNumber=${submittedJob.jobNumber}&jobName=${submittedJob.jobName.replaceAll(' ', '-')}`;
         window.location.href = urlString;
-        console.log(urlString);
-        console.log(window.location.href);
     }
 
     
@@ -371,8 +389,8 @@ function AddDispatchDataToTable(data: CalculationData) {
 
     let coreInfo: string = `<strong> ${data.fullSkids} Skids<br>` +
                            `${data.leftoverLayers} Layers<br>` +
-                           `${data.leftoverLifts} Lifts: <br>` +
-                           `${data.leftoverBooks} Books</strong`;
+                           `${data.leftoverLifts} Lifts <br>` +
+                           `${data.leftoverBooks} Books</strong>`;
 
 
     
@@ -451,6 +469,7 @@ function CalculateDispatch() : CalculationData
         partialSkidQty: qtyInPartialSkid 
     };
 
+    console.log(data.total);
     return data;
 }
 
@@ -479,7 +498,6 @@ function getItem<T>(key: string): T | null {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) as T : null;
 }
-
 
 
 
