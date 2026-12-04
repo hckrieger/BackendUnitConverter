@@ -16,18 +16,64 @@ const addDispatchHeader: HTMLElement = getElementByType<HTMLElement>("addDispatc
 const jobNameHeader: HTMLElement = getElementByType<HTMLElement>("jobNameHeader");
 const jobNumberHeader: HTMLElement = getElementByType<HTMLElement>("jobNumberHeader");
 
-
 const tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
 
-//localStorage.removeItem("jobs");
+localStorage.removeItem("jobs");
 let jobsArray: Job[] | null = [];
 let selectedJob: Job | null = null;
+let currentStackType: StackType | undefined = undefined;
 
 let fullUrl: string | URL = new URL(window.location.href);
 let baseUrl: string | undefined = fullUrl.toString().split("?")[0];
 let currentJobNameFromParams: string | null = fullUrl.searchParams.get("jobName");
 let currentJobNumberFromParams: string | null = fullUrl.searchParams.get("jobNumber");
 let calcTypeFromParams: string | null = fullUrl.searchParams.get("calcType");
+
+enum StackType {
+    StackDown = 'Stack Down',
+    CartonPack = 'Carton Pack'
+}
+
+const getSelectedStackType = (name: string): StackType | undefined => {
+    const value = getSelectedValue(name);
+    return value as StackType
+};
+
+const getSelectedValue = (name: string): string | undefined => {
+    const options: NodeListOf<HTMLInputElement> = 
+    document.querySelectorAll(`input[name="${name}"]`);
+    for (const option of options)
+    {
+        if (option.checked)
+        {
+            return option.value;
+        }
+    }
+    return undefined;
+}
+
+window.addEventListener('load', () => {
+    const radios: NodeListOf<HTMLInputElement> =
+    document.querySelectorAll('input[name="stackType"]');
+    ChangeStackTypeName();
+    radios.forEach(radio => {
+        radio.addEventListener('change', (event) => {
+            ChangeStackTypeName();
+        });
+    });
+});
+
+function ChangeStackTypeName(): void {
+    if (getSelectedStackType('stackType') === StackType.CartonPack)
+    {
+        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Carton Quantity";
+        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Cartons In Layer";
+    } else if (getSelectedStackType('stackType') === StackType.StackDown)
+    {
+        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Lift Quantity";
+        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Lifts In Layer";
+    }
+}
 
 //Try to test if gitignore worked
 
@@ -289,7 +335,7 @@ function ValidateCalcData(data: CalculationData): boolean
         errors++;
     }
 
-    if (data.liftQty > 72 || data.liftQty < 1)
+    if (data.liftQty > 200 || data.liftQty < 1)
     {
         attachChildContent(liftQtyErrorUl, "li", "textContent", "value must be within 1-72");
         liftQtyInput.classList.add("is-invalid");
@@ -377,6 +423,7 @@ function AddDispatchDataToTable(data: CalculationData) {
 
     // if (data == null)
     //     return;
+
     getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
 
     let tr = document.createElement("tr");
@@ -387,11 +434,26 @@ function AddDispatchDataToTable(data: CalculationData) {
     th.innerHTML = data.id.toString();
     tr.appendChild(th);
 
-    let coreInfo: string = `<strong> ${data.fullSkids} Skids<br>` +
-                           `${data.leftoverLayers} Layers<br>` +
-                           `${data.leftoverLifts} Lifts <br>` +
-                           `${data.leftoverBooks} Books</strong>`;
+    let stackTypeNamePlural = (stackType: string, quantity: number): string | null => {
+        if (stackType === "Carton Pack")
+            return (quantity === 1) ? "Carton" : "Cartons";
+        else if (stackType === "Stack Down")
+            return (quantity === 1) ? "Lift" : "Lifts";
 
+        return null;
+    }
+
+    let fullSkidsNamePlural: string = (data.fullSkids === 1) ? "Skid" : "Skids";
+    let layersNamePlural: string = (data.leftoverLayers === 1) ? "Layer": "Layers";
+    let liftsNamePlural: string = stackTypeNamePlural(data.stackType, data.leftoverLifts) as string;
+    let booksNamePlural: string = (data.leftoverBooks === 1) ? "Book" : "Books"; 
+
+    let coreInfo: string = `<div class='quickInfo'>
+                                <div class="quickInfoElement" id="fullSkidsli">${data.fullSkids} ${fullSkidsNamePlural}</div>
+                                <div class="quickInfoElement" id="leftoverLayersli">${data.leftoverLayers} ${layersNamePlural}</div>
+                                <div class="quickInfoElement" id="leftoverLiftsli">${data.leftoverLifts} ${liftsNamePlural}</div>
+                                <div class="quickInfoElement" id="leftoverBooksli">${data.leftoverBooks} ${booksNamePlural}</div>
+                            </div>`;
 
     
     attachChildContent(tr, "td", "innerHTML", coreInfo);
@@ -404,6 +466,18 @@ function AddDispatchDataToTable(data: CalculationData) {
     attachChildContent(tr, "td", "textContent", data.qtyInFullSkids.toString());
     attachChildContent(tr, "td", "textContent", data.partialSkidQty.toString());
     attachChildContent(tr, "td", "textContent", data.total.toString());
+
+    if (data.fullSkids === 0)
+        getElementByType<HTMLElement>("fullSkidsli").style.display = "none";
+    
+    if (data.leftoverLayers === 0)
+        getElementByType<HTMLElement>("leftoverLayersli").style.display = "none";
+
+    if (data.leftoverLifts === 0)
+        getElementByType<HTMLElement>("leftoverLiftsli").style.display = "none";
+
+    if (data.leftoverBooks === 0)
+        getElementByType<HTMLElement>("leftoverBooksli").style.display = "none";
     
 }
 
@@ -469,7 +543,7 @@ function CalculateDispatch() : CalculationData
         partialSkidQty: qtyInPartialSkid 
     };
 
-    console.log(data.total);
+  
     return data;
 }
 
@@ -498,6 +572,9 @@ function getItem<T>(key: string): T | null {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) as T : null;
 }
+
+
+
 
 
 

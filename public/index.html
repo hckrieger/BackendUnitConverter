@@ -57,20 +57,20 @@
                 <div class="row">
                     <div class="mb-1 col-md-6">
                         <label for="dispatchId" class="form-label text-dark">Dispatch ID:</label>
-                        <input type="number" class="form-control" id="dispatchId" />
+                        <input type="number" class="form-control" id="dispatchId" value="5"/>
                         <ul id="dispatchIdErrors" class="formErrorList">
                         </ul>
                     </div>
                     <div class="mb-1 col-md-6">
                         <label for="stackType" class="form-label text-dark">Stack Type:</label> 
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="stackTypeRadio" value="Stack Down" id="stackDownRadio" checked>
+                            <input class="form-check-input" type="radio" name="stackType" value="Stack Down" id="stackDownRadio">
                             <label class="form-check-label" for="radioDefault">
                                 Stack Down
                             </label>   
                         </div> 
                         <div class="form-check">
-                            <input class="form-check-input" type="radio" name="stackTypeRadio" value="Carton Pack" id="cartonPackRadio">
+                            <input class="form-check-input" type="radio" name="stackType" value="Carton Pack" id="cartonPackRadio" checked>
                             <label class="form-check-label" for="radioDefault">
                                 Carton Pack
                             </label>
@@ -80,25 +80,25 @@
 
                 <div class="mb-1">
                     <label for="totalQty" class="form-label text-dark">Total Quantity:</label>
-                    <input type="number" class="form-control" id="totalQty" />
+                    <input type="number" class="form-control" id="totalQty" value="12780" />
                     <ul id="totalQtyErrors" class="formErrorList">
                     </ul>
                 </div>
                 <div class="mb-1">
-                    <label for="liftQty" class="form-label text-dark">Lift Quantity:</label>
-                    <input type="number" class="form-control" id="liftQty" />
+                    <label for="liftQty" class="form-label text-dark" id="stackQtyLabel">Lift Quantity:</label>
+                    <input type="number" class="form-control" id="liftQty" value="48" />
                     <ul id="liftQtyErrors" class="formErrorList">
                     </ul>
                 </div>
                 <div class="mb-1">
-                    <label for="liftsInLayer" class="form-label text-dark">Lifts in Layer:</label>
-                    <input type="number" class="form-control" id="liftsInLayer" />
+                    <label for="liftsInLayer" class="form-label text-dark" id="stacksInLayerLabel">Lifts in Layer:</label>
+                    <input type="number" class="form-control" id="liftsInLayer" value="16"/>
                     <ul id="liftsInLayerErrors" class="formErrorList">
                     </ul>
                 </div>
                 <div class="mb-1">
                     <label for="layersOnSkid" class="form-label text-dark">Layers on Skid:</label>
-                    <input type="number" class="form-control" id="layersOnSkid" />
+                    <input type="number" class="form-control" id="layersOnSkid" value="4"/>
                     <ul id="layersOnSkidErrors" class="formErrorList">
                     </ul>
                 </div>

@@ -2,3 +2,18 @@ ul.formErrorList {
     margin: 0;
     color: red;
 }
+
+td {
+    font-size: 17px;
+}
+
+div.quickInfo {
+    font-weight: bold;
+    margin: 0;
+}
+
+div.quickInfo > div {
+    font-weight: bold;
+    margin: 0;
+
+}
