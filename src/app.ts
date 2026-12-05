@@ -1,33 +1,5 @@
-//buttons
-const jobCalcBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("jobCalcBtn");
-const addJobDisplayBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobDisplayBtn");
-const quickCalcBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("quickCalcBtn");
-const addJobSubmitBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addJobSubmitBtn");
-const addDispatchToJobBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("addDispatchToJobBtn");
-
-//sections
-const addJobSection: HTMLElement = getElementByType<HTMLElement>("addJobSection");
-const addDispatchSection: HTMLElement = getElementByType<HTMLElement>("addDispatchSection");
-const jobsSelectSection: HTMLElement = getElementByType<HTMLElement>("jobsSelectSection");
-const displayDispatchSection: HTMLElement = getElementByType<HTMLElement>("dispatchDisplaySection");
-
-//headers
-const addDispatchHeader: HTMLElement = getElementByType<HTMLElement>("addDispatchHeader");
-const jobNameHeader: HTMLElement = getElementByType<HTMLElement>("jobNameHeader");
-const jobNumberHeader: HTMLElement = getElementByType<HTMLElement>("jobNumberHeader");
-
-const tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dispatchTableBody");
-
-localStorage.removeItem("jobs");
-let jobsArray: Job[] | null = [];
-let selectedJob: Job | null = null;
-let currentStackType: StackType | undefined = undefined;
-
-let fullUrl: string | URL = new URL(window.location.href);
-let baseUrl: string | undefined = fullUrl.toString().split("?")[0];
-let currentJobNameFromParams: string | null = fullUrl.searchParams.get("jobName");
-let currentJobNumberFromParams: string | null = fullUrl.searchParams.get("jobNumber");
-let calcTypeFromParams: string | null = fullUrl.searchParams.get("calcType");
+const calcDataBtn: HTMLButtonElement = getElementByType<HTMLButtonElement>("calcDataBtn");
+const tbody: HTMLTableElement = getElementByType<HTMLTableElement>("dataTableBody");
 
 enum StackType {
     StackDown = 'Stack Down',
@@ -75,47 +47,6 @@ function ChangeStackTypeName(): void {
     }
 }
 
-//Try to test if gitignore worked
-
-if (currentJobNameFromParams !== null && currentJobNumberFromParams !== null)
-{
-    if (addDispatchSection !== null)
-        addDispatchSection.style.display = "block";
-
-
-    if (jobNameHeader != null && jobNumberHeader && addDispatchHeader != null)
-    {
-        jobNameHeader.textContent = "Job Name - " + currentJobNameFromParams?.replaceAll('-', ' ');
-        jobNumberHeader.textContent = "Job Number - " + currentJobNumberFromParams;
-        addDispatchHeader.textContent = "Add calculation for dispatch to:"
-    }
-} else {
-    if (addDispatchSection !== null)
-    {
-        addDispatchSection.style.display = "none";
-    }
-        
-}
-
-interface Job
-{
-    jobName: string;
-    jobNumber: string;
-}
-
-
-interface Dispatch
-{
-    jobNumber: string;
-    id: number;
-    stackType: "Stack Down" | "Carton Pack";
-    total: number;
-    liftQty: number;
-    liftsInLayer: number,
-    layersOnSkid: number,
-    
-}
-
 interface CalculationData
 {
     id: number,
@@ -136,105 +67,21 @@ interface CalculationData
     partialSkidQty: number;
 }
 
-if ((jobsArray.length === 0 || jobsArray === null) && getItem<Job[]>("jobs"))
-{
-    jobsArray = getItem<Job[]>("jobs");
-    DisplayJobsList();
-}
 
-
-
-jobCalcBtn.addEventListener('click', e => {
-    e.preventDefault();
-    window.location.href = `${baseUrl}?calcType=jobCalc`
-});
-
-addJobDisplayBtn?.addEventListener('click', e => {
-    e.preventDefault();
-    addJobSection.style.display = "block";
-    addDispatchSection.style.display = "none";
-    StripURLParams();
-});
-
-quickCalcBtn?.addEventListener('click', e => {
-    e.preventDefault();
-
-    window.location.href = `${baseUrl}?calcType=quickCalc`;
-});
-
-if (calcTypeFromParams != null)
-{
-    if (calcTypeFromParams === "quickCalc")
-    {
-        //validate whether class exists upon removal later
-        quickCalcBtn.classList.add("active");
-        if (jobCalcBtn.classList.contains("active"))
-            jobCalcBtn.classList.remove("active");
-
-        addDispatchHeader.innerHTML = "Quick Calc";
-        jobNameHeader.textContent = "";
-        jobNumberHeader.textContent = "";
-
-
-        addDispatchSection.style.display = "block";
-        addJobSection.style.display = "none";
-    } else if (calcTypeFromParams === "jobCalc")
-    {
-        if (quickCalcBtn.classList.contains("active"))
-            quickCalcBtn.classList.remove("active");
-        jobCalcBtn.classList.add("active");
-    }
-}
-
-
-addJobSubmitBtn?.addEventListener('click', e => {
-    e.preventDefault();
-    
-    let jobNameElement = document.getElementById("jobName") as HTMLFormElement;
-    let jobNumberElement = document.getElementById("jobNumber") as HTMLFormElement;
-
-    if (jobNameElement != null && jobNumberElement != null)
-    {
-        let submittedJob: Job = {jobName: jobNameElement.value, jobNumber: jobNumberElement.value};
-        jobsArray?.push(submittedJob);
-        setItem<Job[] | null>("jobs", jobsArray);
-        DisplayJobsList();
-
-        addJobSection.style.display = "none";
-
-        let urlString = `${baseUrl}?jobNumber=${submittedJob.jobNumber}&jobName=${submittedJob.jobName.replaceAll(' ', '-')}`;
-        window.location.href = urlString;
-    }
-
-    
-});
-
-
-addDispatchToJobBtn.addEventListener('click', e => {
+calcDataBtn.addEventListener('click', e => {
     e.preventDefault() 
-    
-    if (addDispatchHeader.textContent === "Quick Calc" && tbody.rows.length === 1)
-    {
-        tbody.deleteRow(0);
-    }
-        
-
-    
-
     ClearCalcInputErrors();
 
     if (!AnyCalcInputEmpty())
     {
-        let calculationData: CalculationData = CalculateDispatch();
+        let calculationData: CalculationData = CalculateData();
         
         if (ValidateCalcData(calculationData))
-            AddDispatchDataToTable(calculationData);
+            AddDataToTable(calculationData);
         else
-            getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "none";
+            getElementByType<HTMLElement>("calcDisplaySection").style.display = "none";
         
     }
-
-    
 });
 
 let dispatchIdErrorUl = getElementByType<HTMLUListElement>("dispatchIdErrors");
@@ -242,14 +89,12 @@ let totalQtyErrorUl = getElementByType<HTMLUListElement>("totalQtyErrors");
 let liftQtyErrorUl = getElementByType<HTMLUListElement>("liftQtyErrors");
 let liftsInLayerErrorUl = getElementByType<HTMLUListElement>("liftsInLayerErrors");
 let layersOnSkidErrorUl = getElementByType<HTMLUListElement>("layersOnSkidErrors");
-//let calcInputErrorUls: HTMLUListElement[] = [dispatchIdErrorUl, totalQtyErrorUl, liftQtyErrorUl, liftsInLayerErrorUl, layersOnSkidErrorUl];
 
 let dispatchIdInput = getElementByType<HTMLInputElement>("dispatchId");
 let totalQtyInput = getElementByType<HTMLInputElement>("totalQty");
 let liftQtyInput = getElementByType<HTMLInputElement>("liftQty");
 let liftsInLayerInput = getElementByType<HTMLInputElement>("liftsInLayer");
 let layersOnSkidInput = getElementByType<HTMLInputElement>("layersOnSkid");
-//let calcInputs: HTMLInputElement[] = [dispatchIdInput, totalQtyInput, liftQtyInput, liftsInLayerInput, layersOnSkidInput];
 
 function ClearCalcInputErrors(): void 
 {
@@ -316,8 +161,6 @@ function AnyCalcInputEmpty(): boolean
 
 function ValidateCalcData(data: CalculationData): boolean 
 {
-        //remember to add stack type
-
     let errors: number = 0;
 
     if (data.id > 999 || data.id < 0)
@@ -330,22 +173,22 @@ function ValidateCalcData(data: CalculationData): boolean
 
     if (data.total < 100 || data.total > 1000000)
     {
-        attachChildContent(totalQtyErrorUl, "li", "textContent", "value must be within 100 and 1,000,000");
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "value must be within 100-1,000,000");
         totalQtyInput.classList.add("is-invalid");
         errors++;
     }
 
     if (data.liftQty > 200 || data.liftQty < 1)
     {
-        attachChildContent(liftQtyErrorUl, "li", "textContent", "value must be within 1-72");
+        attachChildContent(liftQtyErrorUl, "li", "textContent", "value must be within 1-200");
         liftQtyInput.classList.add("is-invalid");
         errors++;
     }
         
-    if (data.liftsInLayer < 6 || data.liftsInLayer > 56)
+    if (data.liftsInLayer < 6 || data.liftsInLayer > 64)
     {
         liftsInLayerInput.classList.add("is-invalid");
-        attachChildContent(liftsInLayerErrorUl, "li", "textContent", "value must be within 6-56");
+        attachChildContent(liftsInLayerErrorUl, "li", "textContent", "value must be within 6-64");
         errors++
     }
         
@@ -355,11 +198,18 @@ function ValidateCalcData(data: CalculationData): boolean
         attachChildContent(layersOnSkidErrorUl, "li", "textContent", "value must within 1-32");
         errors++;
     }
+
+    if (data.layerQty > data.total)
+    {
+        totalQtyInput.classList.add("is-invalid");
+        attachChildContent(totalQtyErrorUl, "li", "textContent", "total can't be less than layer quantity")
+        errors++;
+    }
         
     if (data.liftQty > data.total)
     {
         liftQtyErrorUl.classList.add("is-valid");
-        attachChildContent(liftQtyErrorUl, "li", "textContent", "value can't be greater than totalQty");
+        attachChildContent(liftQtyErrorUl, "li", "textContent", "value can't be greater than total");
         errors++;
     }
     
@@ -369,38 +219,6 @@ function ValidateCalcData(data: CalculationData): boolean
     return true;
 }
 
-function DisplayJobsList(): void {
-    const jobsList: HTMLElement| null = document.getElementById("jobsList");
-
-    if (jobsArray != null && jobsSelectSection != null)
-    {
-        if (jobsArray.length > 0)
-        {
-            jobsSelectSection.style.display = "block";
-
-            while(jobsList?.firstChild)
-                jobsList.removeChild(jobsList.firstChild);
-
-        } else {
-            jobsSelectSection.style.display = "none";
-        }
-        
-        jobsArray.reverse();
-
-        for (let i = 0; i < jobsArray.length; i++)
-        {
-            let jobsListNode: HTMLElement = document.createElement("li");
-            //jobsListNode.classList.add("list-group-item");
-
-            let linkUrl: string = baseUrl?.toString() + `?jobNumber=${jobsArray[i]?.jobNumber}` + `&jobName=${jobsArray[i]?.jobName.replaceAll(' ', '-')}`;
-
-            jobsListNode.innerHTML = `<a href=${linkUrl}>${jobsArray[i]?.jobNumber}</a> - ${jobsArray[i]?.jobName}`;
-
-
-            jobsList?.appendChild(jobsListNode);
-        }
-    }
-}
 
 function getElementByType<T>(name : string) : T 
 {
@@ -419,12 +237,12 @@ function attachChildContent(parentElement: HTMLElement, childTag: string, assign
     parentElement.appendChild(tag);
 }
 
-function AddDispatchDataToTable(data: CalculationData) {
+function AddDataToTable(data: CalculationData) {
 
-    // if (data == null)
-    //     return;
+    if (tbody.rows.length > 0)
+        tbody.deleteRow(0);
 
-    getElementByType<HTMLElement>("dispatchDisplaySection").style.display = "block";
+    getElementByType<HTMLElement>("calcDisplaySection").style.display = "block";
 
     let tr = document.createElement("tr");
     tbody.appendChild(tr);
@@ -455,7 +273,6 @@ function AddDispatchDataToTable(data: CalculationData) {
                                 <div class="quickInfoElement" id="leftoverBooksli">${data.leftoverBooks} ${booksNamePlural}</div>
                             </div>`;
 
-    
     attachChildContent(tr, "td", "innerHTML", coreInfo);
     attachChildContent(tr, "td", "textContent", data.liftQty.toString());
     attachChildContent(tr, "td", "textContent", data.liftsInLayer.toString());
@@ -483,7 +300,7 @@ function AddDispatchDataToTable(data: CalculationData) {
 
 
 
-function CalculateDispatch() : CalculationData
+function CalculateData() : CalculationData
 {
     let dispatchId : number = Number(getElementByType<HTMLInputElement>("dispatchId").value);
     let stackDownRadioElement : HTMLInputElement = getElementByType<HTMLInputElement>("stackDownRadio");
@@ -492,12 +309,6 @@ function CalculateDispatch() : CalculationData
 
 
     let totalQtyValue = getElementByType<HTMLInputElement>("totalQty").value;
-    // if (!totalQtyValue)
-    // {
-    //     attachChildContent(totalQtyErrorUl, "li", "textContent", "Must have value");
-    //     getElementByType<HTMLInputElement>("totalQty").classList.add("is-invalid");
-    // }
-
 
     let totalQty : number = Number(totalQtyValue);
     let liftQty : number = Number(getElementByType<HTMLInputElement>("liftQty").value);
@@ -518,13 +329,6 @@ function CalculateDispatch() : CalculationData
     let leftoverLifts: number = Math.floor(partialLayerQtyOnPartialSkid / liftQty);
 
     let leftoverBooks: number = partialLayerQtyOnPartialSkid - (liftQty * leftoverLifts);
-
-    // if (HasInputErrors(dispatchId, totalQty, liftQty, liftsInLayer, layersOnSkid))
-    // {
-    //     return null;
-    // }
-
-
     
     let data: CalculationData = {
         id: dispatchId, 
@@ -542,39 +346,9 @@ function CalculateDispatch() : CalculationData
         qtyInFullSkids: qtyInFullSkids,
         partialSkidQty: qtyInPartialSkid 
     };
-
-  
+    
     return data;
 }
-
-
-
-
-
-
-function StripURLParams(): void {
-    if (window.location.search) {  
-        // Replace the current URL with the pathname (removes all parameters)  
-        window.history.replaceState(  
-        {}, // State object (can store data, optional)  
-        document.title, // Page title (optional, ignored by most browsers)  
-        window.location.pathname // New URL (path only, no parameters)  
-        );  
-    }  
-}
-
-
-function setItem<T>(key: string, value: T): void {
-    localStorage.setItem(key, JSON.stringify(value));
-}
-
-function getItem<T>(key: string): T | null {
-    const item = localStorage.getItem(key);
-    return item ? JSON.parse(item) as T : null;
-}
-
-
-
 
 
 
