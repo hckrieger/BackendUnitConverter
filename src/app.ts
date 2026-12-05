@@ -231,6 +231,7 @@ function attachChildContent(parentElement: HTMLElement, childTag: string, assign
 {
     let tag = document.createElement(childTag);
 
+
     if (assignmentType == "textContent")
         tag.textContent = content;
     else 
