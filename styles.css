@@ -1,10 +1,15 @@
+h1 {
+    font-weight: bold;
+    font-size: 48px;
+}
+
 ul.formErrorList {
     margin: 0;
     color: red;
 }
 
-td {
-    font-size: 17px;
+td, tr {
+    font-size: 14px;
 }
 
 div.quickInfo {
