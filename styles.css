@@ -1,6 +1,5 @@
 h1 {
     font-weight: bold;
-    font-size: 36px;
 }
 
 ul.formErrorList {
@@ -8,7 +7,12 @@ ul.formErrorList {
     color: red;
 }
 
-th, td, tr {
+th {
+    font-size: 12px;
+    text-wrap: wrap;
+}
+
+td, tr {
     font-size: 15px;
 }
 
@@ -24,5 +28,5 @@ div.quickInfo > div {
 }
 
 .quickInfo {
-    text-wrap-mode: nowrap;
+    text-wrap: nowrap;
 }

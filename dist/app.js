@@ -44,8 +44,13 @@ calcDataBtn.addEventListener('click', e => {
     ClearCalcInputErrors();
     if (!AnyCalcInputEmpty()) {
         let calculationData = CalculateData();
-        if (ValidateCalcData(calculationData))
+        if (ValidateCalcData(calculationData)) {
             AddDataToTable(calculationData);
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth' // optional: 'auto' for instant scroll
+            });
+        }
         else
             getElementByType("calcDisplaySection").style.display = "none";
     }

@@ -77,7 +77,13 @@ calcDataBtn.addEventListener('click', e => {
         let calculationData: CalculationData = CalculateData();
         
         if (ValidateCalcData(calculationData))
+        {
             AddDataToTable(calculationData);
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth' // optional: 'auto' for instant scroll
+            });
+        }
         else
             getElementByType<HTMLElement>("calcDisplaySection").style.display = "none";
         
