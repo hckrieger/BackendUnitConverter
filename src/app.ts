@@ -38,12 +38,12 @@ window.addEventListener('load', () => {
 function ChangeStackTypeName(): void {
     if (getSelectedStackType('stackType') === StackType.CartonPack)
     {
-        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Carton Quantity";
-        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Cartons In Layer";
+        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Carton Quantity:";
+        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Cartons In Layer:";
     } else if (getSelectedStackType('stackType') === StackType.StackDown)
     {
-        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Lift Quantity";
-        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Lifts In Layer";
+        getElementByType<HTMLTableElement>("stackQtyLabel").textContent = "Lift Quantity:";
+        getElementByType<HTMLTableElement>("stacksInLayerLabel").textContent = "Lifts In Layer:";
     }
 }
 
@@ -233,7 +233,7 @@ function getElementByType<T>(name : string) : T
     return document.getElementById(name) as T;
 }
 
-function attachChildContent(parentElement: HTMLElement, childTag: string, assignmentType: "textContent" | "innerHTML", content: string)
+function attachChildContent(parentElement: HTMLElement, childTag: string, assignmentType: "textContent" | "innerHTML", content: string) : HTMLElement
 {
     let tag = document.createElement(childTag);
 
@@ -244,6 +244,8 @@ function attachChildContent(parentElement: HTMLElement, childTag: string, assign
         tag.innerHTML = content;
     
     parentElement.appendChild(tag);
+
+    return tag;
 }
 
 function AddDataToTable(data: CalculationData) {
@@ -270,6 +272,7 @@ function AddDataToTable(data: CalculationData) {
         return null;
     }
 
+    
     let fullSkidsNamePlural: string = (data.fullSkids === 1) ? "Skid" : "Skids";
     let layersNamePlural: string = (data.leftoverLayers === 1) ? "Layer": "Layers";
     let liftsNamePlural: string = stackTypeNamePlural(data.stackType, data.leftoverLifts) as string;
@@ -282,6 +285,8 @@ function AddDataToTable(data: CalculationData) {
                                 <div class="quickInfoElement" id="leftoverBooksli">${data.leftoverBooks} ${booksNamePlural}</div>
                             </div>`;
 
+
+    //attachChildContent(tr, "td", "textContent", data.id.toString());
     attachChildContent(tr, "td", "innerHTML", coreInfo);
     attachChildContent(tr, "td", "textContent", data.liftQty.toString());
     attachChildContent(tr, "td", "textContent", data.liftsInLayer.toString());

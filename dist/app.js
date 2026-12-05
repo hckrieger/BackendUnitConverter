@@ -31,12 +31,12 @@ window.addEventListener('load', () => {
 });
 function ChangeStackTypeName() {
     if (getSelectedStackType('stackType') === StackType.CartonPack) {
-        getElementByType("stackQtyLabel").textContent = "Carton Quantity";
-        getElementByType("stacksInLayerLabel").textContent = "Cartons In Layer";
+        getElementByType("stackQtyLabel").textContent = "Carton Quantity:";
+        getElementByType("stacksInLayerLabel").textContent = "Cartons In Layer:";
     }
     else if (getSelectedStackType('stackType') === StackType.StackDown) {
-        getElementByType("stackQtyLabel").textContent = "Lift Quantity";
-        getElementByType("stacksInLayerLabel").textContent = "Lifts In Layer";
+        getElementByType("stackQtyLabel").textContent = "Lift Quantity:";
+        getElementByType("stacksInLayerLabel").textContent = "Lifts In Layer:";
     }
 }
 calcDataBtn.addEventListener('click', e => {
@@ -163,6 +163,7 @@ function attachChildContent(parentElement, childTag, assignmentType, content) {
     else
         tag.innerHTML = content;
     parentElement.appendChild(tag);
+    return tag;
 }
 function AddDataToTable(data) {
     if (tbody.rows.length > 0)
@@ -191,6 +192,7 @@ function AddDataToTable(data) {
                                 <div class="quickInfoElement" id="leftoverLiftsli">${data.leftoverLifts} ${liftsNamePlural}</div>
                                 <div class="quickInfoElement" id="leftoverBooksli">${data.leftoverBooks} ${booksNamePlural}</div>
                             </div>`;
+    //attachChildContent(tr, "td", "textContent", data.id.toString());
     attachChildContent(tr, "td", "innerHTML", coreInfo);
     attachChildContent(tr, "td", "textContent", data.liftQty.toString());
     attachChildContent(tr, "td", "textContent", data.liftsInLayer.toString());

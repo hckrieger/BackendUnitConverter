@@ -7,14 +7,18 @@ ul.formErrorList {
     color: red;
 }
 
-th {
-    font-size: 12px;
-    text-wrap: wrap;
+table {
+    text-wrap: nowrap;
 }
 
-td, tr {
-    font-size: 15px;
+th {
+    font-size: 13px;
 }
+
+td, tbody tr > th {
+    font-size: 17px;
+}
+
 
 div.quickInfo {
     font-weight: bold;
@@ -27,6 +31,3 @@ div.quickInfo > div {
 
 }
 
-.quickInfo {
-    text-wrap: nowrap;
-}
