@@ -49,6 +49,9 @@ calcDataBtn.addEventListener('click', e => {
         else
             getElementByType("calcDisplaySection").style.display = "none";
     }
+    else {
+        getElementByType("calcDisplaySection").style.display = "none";
+    }
 });
 let dispatchIdErrorUl = getElementByType("dispatchIdErrors");
 let totalQtyErrorUl = getElementByType("totalQtyErrors");

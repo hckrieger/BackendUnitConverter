@@ -81,6 +81,8 @@ calcDataBtn.addEventListener('click', e => {
         else
             getElementByType<HTMLElement>("calcDisplaySection").style.display = "none";
         
+    } else{
+        getElementByType<HTMLElement>("calcDisplaySection").style.display = "none";
     }
 });
 
