@@ -19,13 +19,13 @@
         <section id="calcInputSection" class="row mt-3">
             <form id="dataForm" class="col-md-5">
                 <div class="row">
-                    <div class="mb-1 col-md-6">
+                    <div class="mb-1 col-xl-8">
                         <label for="dispatchId" class="form-label text-dark">ID:</label>
                         <input type="number" class="form-control" id="dispatchId"/>
                         <ul id="dispatchIdErrors" class="formErrorList">
                         </ul>
                     </div>
-                    <div class="mb-1 col-md-6">
+                    <div class="mb-1 col-xl-4">
                         <label for="stackType" class="form-label text-dark">Stack Type:</label> 
                         <div class="form-check">
                             <input class="form-check-input" type="radio" name="stackType" value="Stack Down" id="stackDownRadio" checked>
@@ -60,13 +60,30 @@
                     <ul id="liftsInLayerErrors" class="formErrorList">
                     </ul>
                 </div>
-                <div class="mb-1">
-                    <label for="layersOnSkid" class="form-label text-dark">Layers on Skid:</label>
-                    <input type="number" class="form-control" id="layersOnSkid"/>
-                    <ul id="layersOnSkidErrors" class="formErrorList">
-                    </ul>
+                <label for="layersOnSkid" class="form-label text-dark mb-1">Layers on Skid:</label>
+                <div class="row">
+                    <div class="col-xl-3" style="font-size: 14px;">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="skidOrSkids" value="Multi Skid" id="multiSkidRadio" checked>
+                            <label class="form-check-label mg-0" for="radioDefault">
+                                Many Skids
+                            </label>   
+                        </div> 
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="skidOrSkids" value="Single Skid" id="singleSkidRadio">
+                            <label class="form-check-label" for="radioDefault">
+                                Single Skid
+                            </label>
+                        </div>
+                    </div>    
+                    <div class="mb-1 col-xl-9">
+                        <input type="number" class="form-control" id="layersOnSkid"/>
+                        <ul id="layersOnSkidErrors" class="formErrorList">
+                        </ul>
+                    </div>    
                 </div>
-                <button type="submit" class="btn btn-primary" id="calcDataBtn">Submit</button>
+       
+                <button type="submit" class="btn btn-primary float-end" id="calcDataBtn">Submit</button>
             </form>
         </section>
 
